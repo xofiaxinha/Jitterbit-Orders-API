@@ -1,11 +1,11 @@
-const Order = require("../model/Order");
-const Item = require("../model/Item");
+import Order from "../model/Order.js";
+import Item from "../model/Item.js";
 
 // Simulação de banco de dados em memória
 
 const orders = [];
 export default class OrderController {
-  async createOrder(req, res) {
+  static async createOrder(req, res) {
     const { orderId, value, creationDate, items } = req.body;
     if (!orderId || !value || !creationDate || !Array.isArray(items)) {
       return res.status(400).json({ error: "Dados obrigatórios faltando." });
@@ -17,17 +17,17 @@ export default class OrderController {
     orders.push(order);
     res.status(201).json(order);
   }
-  async getOrder(req, res) {
+  static async getOrder(req, res) {
     const { orderId } = req.params;
     const order = orders.find((o) => o.orderId === orderId);
     if (!order)
       return res.status(404).json({ error: "Pedido não encontrado." });
     res.json(order);
   }
-  async listOrders(req, res) {
+  static async listOrders(req, res) {
     res.json(orders);
   }
-  async updateOrder(req, res) {
+  static async updateOrder(req, res) {
     const { orderId } = req.params;
     const { value, creationDate, items } = req.body;
     const order = orders.find((o) => o.orderId === orderId);
@@ -43,7 +43,7 @@ export default class OrderController {
     res.json(order);
   }
 
-  async deleteOrder(req, res) {
+  static async deleteOrder(req, res) {
     const { orderId } = req.params;
     const index = orders.findIndex((o) => o.orderId === orderId);
     if (index === -1)

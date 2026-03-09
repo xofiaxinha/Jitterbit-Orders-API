@@ -1,6 +1,6 @@
-const express = require("express");
+import express from "express";
+import OrderController from "../controller/orderController.js";
 const router = express.Router();
-import OrderController from "../controller/orderController";
 
 // Criar novo pedido
 router.post("/order", OrderController.createOrder);
@@ -13,4 +13,4 @@ router.put("/order/:orderId", OrderController.updateOrder);
 // Deletar pedido
 router.delete("/order/:orderId", OrderController.deleteOrder);
 
-module.exports = router;
+export default router;
