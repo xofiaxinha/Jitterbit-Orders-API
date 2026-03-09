@@ -1,41 +1,61 @@
-import Order from "../model/Order";
+import prisma from "../model/PrismaClient.js";
 
-class OrderService {
-  constructor() {
-    this.orders = [];
-  }
+export default class OrderService {
   async createOrder(orderId, value, creationDate, items) {
-    const orderItems = items.map(
-      (item) => new Item(orderId, item.productId, item.quantity, item.price),
-    );
-    const order = new Order(orderId, value, creationDate, orderItems);
-    this.orders.push(order);
-    return order;
-  }
-  async getOrder(orderId) {
-    const order = this.orders.filter((o) => {
-      o.orderId == orderId;
+    return await prisma.order.create({
+      data: {
+        orderId,
+        value,
+        creationDate,
+        items: {
+          create: items.map((item) => ({
+            productId: item.productId,
+            quantity: item.quantity,
+            price: item.price,
+          })),
+        },
+      },
+      include: {
+        items: true,
+      },
     });
-    return order ? order : null;
   }
+
+  async getOrder(orderId) {
+    return await prisma.order.findUnique({
+      where: { orderId },
+    });
+  }
+
   async loadOrders() {
-    return this.orders;
+    return await prisma.order.findMany({
+      include: { items: true },
+    });
   }
+
   async updateOrder(orderId, value, items) {
-    let order = this.getOrder(orderId);
-    const orderItems = items
-      ? items.map(
-          (item) =>
-            new Item(orderId, item.productId, item.quantity, item.price),
-        )
-      : null;
-    order.value = value || order.value;
-    order.items = orderItems || order.items;
+    return await prisma.order.update({
+      where: { orderId },
+      data: {
+        value,
+        items: items
+          ? {
+              deleteMany: {},
+              create: items.map((item) => ({
+                productId: item.productId,
+                quantity: item.quantity,
+                price: item.price,
+              })),
+            }
+          : undefined,
+      },
+      include: { items: true },
+    });
   }
+
   async deleteOrder(orderId) {
-    const index = this.orders.findIndex((o) => o.orderId === orderId);
-    if (index === -1) return null;
-    orders.splice(index, 1);
-    return index;
+    return await prisma.order.delete({
+      where: { orderId },
+    });
   }
 }

@@ -13,7 +13,8 @@ datasource db {
 }
 
 model Item {
-  productId       Int @id @default(autoincrement())
+  id              Int    @id @default(autoincrement())
+  productId       String
   quantity        Int
   price           Float
   orderId         String
